@@ -156,5 +156,9 @@ export async function writeDB(data) {
   }
 
   // File fallback
-  fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2), 'utf-8');
+  try {
+    fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2), 'utf-8');
+  } catch (e) {
+    console.error('File write error (read-only fs?):', e.message);
+  }
 }

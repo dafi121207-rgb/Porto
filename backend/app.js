@@ -5,7 +5,6 @@ import path from 'path';
 import bcrypt from 'bcryptjs';
 import { fileURLToPath } from 'url';
 import { put } from '@vercel/blob';
-import { isKvAvailable } from './kv.js';
 import { readDB, writeDB } from './db.js';
 import { authMiddleware } from './middleware/auth.js';
 import authRoutes from './routes/auth.js';
@@ -15,7 +14,7 @@ import talkRoutes from './routes/talks.js';
 import specimenRoutes from './routes/specimens.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const isVercel = isKvAvailable();
+const isVercel = !!process.env.VERCEL;
 
 const app = express();
 
