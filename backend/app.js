@@ -23,37 +23,39 @@ app.use(cors());
 app.use(express.json({ limit: '50mb' }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Multer config (local only)
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, path.join(__dirname, 'uploads')),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname);
-    cb(null, `${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`);
-  }
-});
+// Multer config
+const fileFilter = (req, file, cb) => {
+  const allowed = /jpeg|jpg|png|gif|webp|pdf/;
+  const ext = allowed.test(path.extname(file.originalname).toLowerCase());
+  const mime = allowed.test(file.mimetype);
+  if (ext || mime) return cb(null, true);
+  cb(new Error('Only images and PDFs are allowed'));
+};
 
-const upload = multer({
-  storage,
-  limits: { fileSize: 10 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => {
-    const allowed = /jpeg|jpg|png|gif|webp|pdf/;
-    const ext = allowed.test(path.extname(file.originalname).toLowerCase());
-    const mime = allowed.test(file.mimetype);
-    if (ext || mime) return cb(null, true);
-    cb(new Error('Only images and PDFs are allowed'));
-  }
-});
+let upload;
+let handleUpload;
 
-async function handleUpload(file) {
-  if (isVercel) {
+if (isVercel) {
+  // Vercel: use memoryStorage so we get file.buffer for Blob upload
+  upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 }, fileFilter });
+  handleUpload = async (file) => {
     const blob = await put(file.originalname, file.buffer, {
       access: 'public',
       addRandomSuffix: true,
     });
     return blob.url;
-  }
-  // Local: multer already saved the file
-  return `/uploads/${file.filename}`;
+  };
+} else {
+  // Local: save to disk
+  const storage = multer.diskStorage({
+    destination: (req, file, cb) => cb(null, path.join(__dirname, 'uploads')),
+    filename: (req, file, cb) => {
+      const ext = path.extname(file.originalname);
+      cb(null, `${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`);
+    }
+  });
+  upload = multer({ storage, limits: { fileSize: 10 * 1024 * 1024 }, fileFilter });
+  handleUpload = async (file) => `/uploads/${file.filename}`;
 }
 
 app.post('/api/upload', authMiddleware, upload.single('file'), async (req, res) => {
@@ -97,7 +99,7 @@ async function initAdmin() {
   }
 }
 
-initAdmin();
+initAdmin().catch(err => console.error('initAdmin error:', err));
 
 app.use((err, req, res, next) => {
   if (err instanceof multer.MulterError) {
