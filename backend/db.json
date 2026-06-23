@@ -1,0 +1,75 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "admin",
+      "password": "$2a$10$CZG7e6tOauVE5Xzc/140B.fa7.fwvYZjm2c2L6IqIHPuCsSU5Xeqq",
+      "createdAt": "2026-06-22T14:09:38.626Z"
+    }
+  ],
+  "profile": {
+    "name": "AHMAD DAFI",
+    "title": "SOFTWARE DEVELOPER",
+    "bio": "A normal sofware engineer with AI.",
+    "longBio": "I work at the intersection of typography, editorial design, and brand strategy. Every project begins with a deep understanding of content and context — resulting in work that is both purposeful and beautiful.",
+    "avatar": "/uploads/1782139054237-865656321.jpeg",
+    "email": "dafi121207@gmail.com",
+    "location": "Garut, Indonesia",
+    "social": {
+      "instagram": "#",
+      "dribbble": "#",
+      "behance": "#",
+      "linkedin": "#"
+    }
+  },
+  "projects": [
+    {
+      "id": 1782139313749,
+      "title": "Saasent",
+      "category": "SAAS",
+      "description": "absent manager and payroll",
+      "fullDescription": "saasent is absent and payroll manager solution for effectivity",
+      "year": "2026",
+      "role": "Full-Stack",
+      "images": [
+        "/uploads/1782139312048-105314927.png"
+      ],
+      "thumbnail": null,
+      "color": "#d9381e",
+      "featured": false,
+      "createdAt": "2026-06-22T14:41:53.749Z"
+    }
+  ],
+  "talks": [
+    {
+      "id": 1,
+      "title": "The Craft of Editorial Design",
+      "event": "Typographics 2025",
+      "videoUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+      "date": "2025-06-15"
+    },
+    {
+      "id": 2,
+      "title": "Type as Image",
+      "event": "AIGA Design Conference",
+      "videoUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+      "date": "2025-03-22"
+    }
+  ],
+  "typeSpecimens": [
+    {
+      "id": 1,
+      "name": "GT Ultra — Specimen Book",
+      "description": "A 32-page type specimen exploring weight, width, and optical size.",
+      "pdfUrl": null,
+      "imageUrl": null
+    },
+    {
+      "id": 2,
+      "name": "LL Circular — Glyph Study",
+      "description": "A visual study of circular forms across 12 weights.",
+      "pdfUrl": null,
+      "imageUrl": null
+    }
+  ]
+}
