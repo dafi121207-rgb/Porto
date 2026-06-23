@@ -2,6 +2,15 @@ import type { Profile } from './types';
 
 const API_BASE = '/api';
 
+function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
 async function request(url: string, options?: RequestInit) {
   const res = await fetch(`${API_BASE}${url}`, {
     ...options,
@@ -71,24 +80,27 @@ export const api = {
 
   // Upload
   uploadFile: async (file: File) => {
-    const form = new FormData();
-    form.append('file', file);
+    // Convert to base64 and send as JSON (works everywhere)
+    const b64 = await fileToBase64(file);
+    const mime = file.type || 'image/png';
     const res = await fetch(`${API_BASE}/upload`, {
       method: 'POST',
-      headers: { ...authHeaders() },
-      body: form,
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify({ data: b64.split(',')[1] || b64, mime }),
     });
     if (!res.ok) throw new Error('Upload failed');
     return res.json();
   },
 
   uploadMultiple: async (files: File[]) => {
-    const form = new FormData();
-    files.forEach(f => form.append('files', f));
+    const items = await Promise.all(files.map(async (f) => {
+      const b64 = await fileToBase64(f);
+      return { data: b64.split(',')[1] || b64, mime: f.type || 'image/png' };
+    }));
     const res = await fetch(`${API_BASE}/upload-multiple`, {
       method: 'POST',
-      headers: { ...authHeaders() },
-      body: form,
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify({ files: items }),
     });
     if (!res.ok) throw new Error('Upload failed');
     return res.json();
