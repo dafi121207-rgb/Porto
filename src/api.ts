@@ -1,3 +1,5 @@
+import type { Profile } from './types';
+
 const API_BASE = '/api';
 
 async function request(url: string, options?: RequestInit) {
@@ -39,7 +41,7 @@ export const api = {
 
   // Profile
   getProfile: () => request('/profile'),
-  updateProfile: (data: Record<string, unknown>) =>
+  updateProfile: (data: Record<string, unknown> | Profile) =>
     request('/profile', {
       method: 'PUT',
       headers: { ...authHeaders() },
